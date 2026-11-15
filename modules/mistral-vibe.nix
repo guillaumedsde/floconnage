@@ -73,15 +73,21 @@ let
   });
 
   # mistral-vibe's preBuild embeds the store path of its passthru vibe-rs;
-  # rewrite it to the fixed one. The old path's string context is discarded
-  # so the unfixed derivation does not linger as a build dependency (the new
-  # path's context comes in through the replacement).
+  # replace it wholesale with an equivalent that references the fixed
+  # derivation, so the dependency context is carried by the interpolation
+  # itself (a replaceStrings rewrite loses it, and the path then points at a
+  # derivation Nix never builds). Mirrors the upstream preBuild — revisit if
+  # upstream changes it.
   mistral-vibe = pkgs-unstable.mistral-vibe.overrideAttrs (old: {
     passthru = old.passthru // { inherit vibe-rs; };
-    preBuild = builtins.replaceStrings
-      [ (builtins.unsafeDiscardStringContext (toString old.passthru.vibe-rs)) ]
-      [ (lib.getExe vibe-rs) ]
-      (builtins.unsafeDiscardStringContext old.preBuild);
+    preBuild = ''
+      mkdir -p .native-build
+      cp -r harness/core .native-build/harness-core
+      cp -r harness/runtimes/python/python/mistralai_vibe_local_harness .
+
+      mkdir -p vibe/_bin
+      cp ${lib.getExe vibe-rs} vibe/_bin/vibe-rs
+    '';
   });
 in
 {
