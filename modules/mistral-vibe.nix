@@ -14,6 +14,13 @@
 # policy through programs.mistral-vibe.sandbox.settings, which is deep-merged
 # over this default (list-valued entries replace the default list wholesale).
 #
+# mistral-vibe depends on textual-speedups, an optional Rust accelerator for
+# the Textual TUI that upstream has published without a license so far
+# (https://github.com/willmcgugan/textual-speedups/issues/2), so nixpkgs
+# marks it unfree. The allowUnfreePredicate below is scoped to that package
+# only and wrapped in mkDefault so a machine can override it (e.g. to refuse
+# it and override the dependency out of mistral-vibe instead).
+#
 # Requires the zed-editor module (it sets programs.zed-editor.userSettings).
 #
 # Authentication: run `vibe` once in a terminal and sign in with a Mistral
@@ -68,6 +75,10 @@ in
   };
 
   config = {
+    nixpkgs.config.allowUnfreePredicate = lib.mkDefault (
+      pkg: builtins.elem (lib.getName pkg) [ "textual-speedups" ]
+    );
+
     home.packages = [
       pkgs.mistral-vibe
       pkgs.sandbox-runtime
