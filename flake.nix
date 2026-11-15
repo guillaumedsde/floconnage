@@ -31,6 +31,7 @@
       homeManagerModules = {
         common = import ./modules/common.nix;
         zed-editor = import ./modules/zed-editor;
+        sandbox-runtime = import ./modules/sandbox-runtime.nix;
         mistral-vibe = import ./modules/mistral-vibe.nix;
         zsh = import ./modules/zsh;
         fzf = import ./modules/fzf.nix;
