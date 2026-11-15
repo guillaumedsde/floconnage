@@ -26,6 +26,7 @@
       homeManagerModules = {
         common = import ./modules/common.nix;
         zed-editor = import ./modules/zed-editor;
+        mistral-vibe = import ./modules/mistral-vibe.nix;
         zsh = import ./modules/zsh;
         fzf = import ./modules/fzf.nix;
         fonts = import ./modules/fonts.nix;

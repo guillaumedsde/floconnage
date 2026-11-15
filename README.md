@@ -33,17 +33,19 @@ modules = [
 
 Available modules under `homeManagerModules`:
 
-| Key             | Source                  |
-|-----------------|-------------------------|
-| `common`        | `modules/common.nix`    |
-| `zed-editor`    | `modules/zed-editor.nix`|
-| `zsh`           | `modules/zsh`            |
-| `fzf`           | `modules/fzf.nix`        |
-| `gnome-terminal`| `modules/gnome-terminal.nix` |
-| `firefox`       | `modules/firefox.nix`    |
-| `keepassxc`     | `modules/keepassxc.nix`  |
-| `fonts`         | `modules/fonts.nix`     |
-| `bat`           | `modules/bat`            |
+| Key             | Source                        |
+|-----------------|-------------------------------|
+| `common`        | `modules/common.nix`          |
+| `zed-editor`    | `modules/zed-editor`          |
+| `mistral-vibe`  | `modules/mistral-vibe.nix`    |
+| `zsh`           | `modules/zsh`                 |
+| `fzf`           | `modules/fzf.nix`             |
+| `gnome-terminal`| `modules/gnome-terminal.nix`  |
+| `firefox`       | `modules/firefox.nix`         |
+| `keepassxc`     | `modules/keepassxc.nix`       |
+| `fonts`         | `modules/fonts.nix`           |
+| `bat`           | `modules/bat.nix`             |
+| `git`           | `modules/git.nix`             |
 
 The `common` module holds configuration shared by every consuming machine:
 packages, session variables and other baseline settings. It composes with the
