@@ -2,7 +2,8 @@
 # coding agent, integrated as a Zed external agent:
 #
 #   - the `vibe` TUI and the `vibe-acp` Agent Client Protocol entry point are
-#     installed from nixpkgs (pkgs.mistral-vibe),
+#     installed from nixpkgs-unstable (pkgs-unstable.mistral-vibe) — the
+#     stable branch still carries the older 2.x series,
 #   - Zed launches the ACP agent through Anthropic's Sandbox Runtime
 #     (pkgs.sandbox-runtime, the `srt` command) so every command the agent
 #     runs is confined with OS-level filesystem and network restrictions,
@@ -14,12 +15,12 @@
 # policy through programs.mistral-vibe.sandbox.settings, which is deep-merged
 # over this default (list-valued entries replace the default list wholesale).
 #
-# mistral-vibe depends on textual-speedups, an optional Rust accelerator for
-# the Textual TUI that upstream has published without a license so far
-# (https://github.com/willmcgugan/textual-speedups/issues/2), so nixpkgs
-# marks it unfree. The allowUnfreePredicate below is scoped to that package
-# only and wrapped in mkDefault so a machine can override it (e.g. to refuse
-# it and override the dependency out of mistral-vibe instead).
+# The nixpkgs-unstable branch is not built continuously by Hydra, so
+# mistral-vibe's Python closure may get compiled locally, test suites
+# included (jsonpath-python alone drags in pytest-benchmark and its
+# histogram extras). The pythonPackagesExtensions overlay below disables
+# the test suites of the affected packages: they are pure overhead here,
+# upstream CI already runs them.
 #
 # Requires the zed-editor module (it sets programs.zed-editor.userSettings).
 #
@@ -32,6 +33,7 @@
   config,
   lib,
   pkgs,
+  pkgs-unstable,
   ...
 }:
 
@@ -75,16 +77,46 @@ in
   };
 
   config = {
-    nixpkgs.config.allowUnfreePredicate = lib.mkDefault (
-      pkg: builtins.elem (lib.getName pkg) [ "textual-speedups" ]
-    );
+    # The nixpkgs-unstable branch is not built continuously by Hydra, so
+    nixpkgs.overlays = [
+      (final: prev: {
+        pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+          (pfinal: pprev: {
+            jsonpath-python = pprev.jsonpath-python.overridePythonAttrs (_: {
+              doCheck = false;
+            });
+            opentelemetry-api = pprev.opentelemetry-api.overridePythonAttrs (_: {
+              doCheck = false;
+            });
+            opentelemetry-sdk = pprev.opentelemetry-sdk.overridePythonAttrs (_: {
+              doCheck = false;
+            });
+            opentelemetry-semantic-conventions =
+              pprev.opentelemetry-semantic-conventions.overridePythonAttrs (_: {
+                doCheck = false;
+              });
+            opentelemetry-proto = pprev.opentelemetry-proto.overridePythonAttrs (_: {
+              doCheck = false;
+            });
+            opentelemetry-exporter-otlp-proto-common =
+              pprev.opentelemetry-exporter-otlp-proto-common.overridePythonAttrs (_: {
+                doCheck = false;
+              });
+            opentelemetry-exporter-otlp-proto-http =
+              pprev.opentelemetry-exporter-otlp-proto-http.overridePythonAttrs (_: {
+                doCheck = false;
+              });
+          })
+        ];
+      })
+    ];
 
     home.packages = [
       # Build without running the test suite: the check-only dependencies
-      # (pytest-benchmark, pytest-asyncio, pytest-xdist, respx, uv, ...) are
-      # not on the binary cache for every nixpkgs pin, and compiling them
+      # (pytest-asyncio, pytest-xdist, respx, uv, ...) are not reliably on
+      # the binary cache for the nixpkgs-unstable branch, and compiling them
       # locally is pure overhead for a package upstream CI already tests.
-      (pkgs.mistral-vibe.overridePythonAttrs (old: {
+      (pkgs-unstable.mistral-vibe.overridePythonAttrs (old: {
         doCheck = false;
       }))
       pkgs.sandbox-runtime
@@ -96,7 +128,7 @@ in
       "Mistral Vibe" = {
         type = "custom";
         command = lib.getExe pkgs.sandbox-runtime;
-        args = [ (lib.getExe' pkgs.mistral-vibe "vibe-acp") ];
+        args = [ (lib.getExe' pkgs-unstable.mistral-vibe "vibe-acp") ];
         env = { };
       };
     };
