@@ -13,14 +13,7 @@
 # everywhere, but writes and network access use an allow-only pattern, so the
 # empty network allowlist means no network access at all. Machines tailor the
 # policy through programs.mistral-vibe.sandbox.settings, which is deep-merged
-# over this default (list-valued entries replace the default list wholesale).
-#
-# The nixpkgs-unstable branch is not built continuously by Hydra, so
-# mistral-vibe's Python closure may get compiled locally, test suites
-# included (jsonpath-python alone drags in pytest-benchmark and its
-# histogram extras). The pythonPackagesExtensions overlay below disables
-# the test suites of the affected packages: they are pure overhead here,
-# upstream CI already runs them.
+#     over this default (list-valued entries replace the default list wholesale).
 #
 # Requires the zed-editor module (it sets programs.zed-editor.userSettings).
 #
@@ -77,48 +70,8 @@ in
   };
 
   config = {
-    # The nixpkgs-unstable branch is not built continuously by Hydra, so
-    nixpkgs.overlays = [
-      (final: prev: {
-        pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
-          (pfinal: pprev: {
-            jsonpath-python = pprev.jsonpath-python.overridePythonAttrs (_: {
-              doCheck = false;
-            });
-            opentelemetry-api = pprev.opentelemetry-api.overridePythonAttrs (_: {
-              doCheck = false;
-            });
-            opentelemetry-sdk = pprev.opentelemetry-sdk.overridePythonAttrs (_: {
-              doCheck = false;
-            });
-            opentelemetry-semantic-conventions =
-              pprev.opentelemetry-semantic-conventions.overridePythonAttrs (_: {
-                doCheck = false;
-              });
-            opentelemetry-proto = pprev.opentelemetry-proto.overridePythonAttrs (_: {
-              doCheck = false;
-            });
-            opentelemetry-exporter-otlp-proto-common =
-              pprev.opentelemetry-exporter-otlp-proto-common.overridePythonAttrs (_: {
-                doCheck = false;
-              });
-            opentelemetry-exporter-otlp-proto-http =
-              pprev.opentelemetry-exporter-otlp-proto-http.overridePythonAttrs (_: {
-                doCheck = false;
-              });
-          })
-        ];
-      })
-    ];
-
     home.packages = [
-      # Build without running the test suite: the check-only dependencies
-      # (pytest-asyncio, pytest-xdist, respx, uv, ...) are not reliably on
-      # the binary cache for the nixpkgs-unstable branch, and compiling them
-      # locally is pure overhead for a package upstream CI already tests.
-      (pkgs-unstable.mistral-vibe.overridePythonAttrs (old: {
-        doCheck = false;
-      }))
+      pkgs-unstable.mistral-vibe
       pkgs.sandbox-runtime
     ];
 

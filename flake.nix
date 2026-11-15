@@ -4,7 +4,12 @@
   inputs = {
     # Specify the source of Home Manager and Nixpkgs.
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
-    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
+    # Track the nixos-unstable *channel* branch rather than the
+    # nixpkgs-unstable development branch: only the former is built
+    # continuously by Hydra, so packages from it are actually on the binary
+    # cache (mistral-vibe 3.x otherwise builds its whole Rust harness —
+    # vibe-rs, librusty_v8 — from source).
+    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
