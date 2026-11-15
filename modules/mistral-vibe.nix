@@ -80,7 +80,13 @@ in
     );
 
     home.packages = [
-      pkgs.mistral-vibe
+      # Build without running the test suite: the check-only dependencies
+      # (pytest-benchmark, pytest-asyncio, pytest-xdist, respx, uv, ...) are
+      # not on the binary cache for every nixpkgs pin, and compiling them
+      # locally is pure overhead for a package upstream CI already tests.
+      (pkgs.mistral-vibe.overridePythonAttrs (old: {
+        doCheck = false;
+      }))
       pkgs.sandbox-runtime
     ];
 
