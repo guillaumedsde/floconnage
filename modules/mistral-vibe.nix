@@ -15,6 +15,13 @@
 # policy through programs.mistral-vibe.sandbox.settings, which is deep-merged
 #     over this default (list-valued entries replace the default list wholesale).
 #
+# vibe-rs (the Rust TUI that mistral-vibe 3.x bundles) fails to build on
+# nixpkgs: the cargo-setup-hook forces aws-lc-sys onto the system AWS-LC
+# (AWS_LC_SYS_USE_SYSTEM=1) but vibe-rs's expression forgets to add aws-lc
+# to its buildInputs. The override below adds the missing input and rewires
+# mistral-vibe's preBuild to the fixed derivation. Drop it once nixpkgs
+# fixes vibe-rs.nix.
+#
 # Requires the zed-editor module (it sets programs.zed-editor.userSettings).
 #
 # Authentication: run `vibe` once in a terminal and sign in with a Mistral
@@ -56,6 +63,26 @@ let
       denyWrite = [ ];
     };
   };
+
+  # nixpkgs' cargo-setup-hook exports AWS_LC_SYS_USE_SYSTEM=1 for every Rust
+  # build, so a crate using aws-lc-sys must find aws-lc through pkg-config;
+  # vibe-rs's expression omits it from buildInputs and its build panics with
+  # "requires a system-installed AWS-LC, but none was found".
+  vibe-rs = pkgs-unstable.mistral-vibe.passthru.vibe-rs.overrideAttrs (old: {
+    buildInputs = old.buildInputs ++ [ pkgs-unstable.aws-lc ];
+  });
+
+  # mistral-vibe's preBuild embeds the store path of its passthru vibe-rs;
+  # rewrite it to the fixed one. The old path's string context is discarded
+  # so the unfixed derivation does not linger as a build dependency (the new
+  # path's context comes in through the replacement).
+  mistral-vibe = pkgs-unstable.mistral-vibe.overrideAttrs (old: {
+    passthru = old.passthru // { inherit vibe-rs; };
+    preBuild = builtins.replaceStrings
+      [ (builtins.unsafeDiscardStringContext (toString old.passthru.vibe-rs)) ]
+      [ (lib.getExe vibe-rs) ]
+      (builtins.unsafeDiscardStringContext old.preBuild);
+  });
 in
 {
   options.programs.mistral-vibe.sandbox.settings = lib.mkOption {
@@ -71,7 +98,7 @@ in
 
   config = {
     home.packages = [
-      pkgs-unstable.mistral-vibe
+      mistral-vibe
       pkgs.sandbox-runtime
     ];
 
@@ -81,7 +108,7 @@ in
       "Mistral Vibe" = {
         type = "custom";
         command = lib.getExe pkgs.sandbox-runtime;
-        args = [ (lib.getExe' pkgs-unstable.mistral-vibe "vibe-acp") ];
+        args = [ (lib.getExe' mistral-vibe "vibe-acp") ];
         env = { };
       };
     };
