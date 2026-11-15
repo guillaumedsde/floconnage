@@ -2,8 +2,8 @@
 # coding agent, integrated as a Zed external agent:
 #
 #   - the `vibe` TUI and the `vibe-acp` Agent Client Protocol entry point are
-#     installed from nixpkgs-unstable (pkgs-unstable.mistral-vibe) — the
-#     stable branch still carries the older 2.x series,
+#     installed from a pinned nixpkgs revision (pkgs-mistral, defaulting to
+#     pkgs-unstable) — the stable branch still carries the older 2.x series,
 #   - Zed launches the ACP agent through Anthropic's Sandbox Runtime
 #     (pkgs.sandbox-runtime, the `srt` command) so every command the agent
 #     runs is confined with OS-level filesystem and network restrictions,
@@ -15,12 +15,14 @@
 # policy through programs.mistral-vibe.sandbox.settings, which is deep-merged
 #     over this default (list-valued entries replace the default list wholesale).
 #
-# vibe-rs (the Rust TUI that mistral-vibe 3.x bundles) fails to build on
-# nixpkgs: the cargo-setup-hook forces aws-lc-sys onto the system AWS-LC
-# (AWS_LC_SYS_USE_SYSTEM=1) but vibe-rs's expression forgets to add aws-lc
-# to its buildInputs. The override below adds the missing input and rewires
-# mistral-vibe's preBuild to the fixed derivation. Drop it once nixpkgs
-# fixes vibe-rs.nix.
+# Hydra's builds of mistral-vibe 3.1.0 broke on 2026-11-07 (vibe-rs fails:
+# the cargo-setup-hook forces aws-lc-sys onto the system AWS-LC, but
+# vibe-rs's expression omits the aws-lc build input), so later revisions
+# are absent from the binary cache and every install compiles the whole
+# Rust harness locally. Machines therefore pass pkgs-mistral — a nixpkgs
+# pinned to the last revision Hydra built successfully (nixos-unstable
+# channel eval of 2026-11-05, build 352058480) — so the package
+# substitutes from cache. Drop the pin once nixpkgs fixes vibe-rs.nix.
 #
 # Requires the zed-editor module (it sets programs.zed-editor.userSettings).
 #
@@ -34,6 +36,7 @@
   lib,
   pkgs,
   pkgs-unstable,
+  pkgs-mistral ? pkgs-unstable,
   ...
 }:
 
@@ -64,31 +67,7 @@ let
     };
   };
 
-  # nixpkgs' cargo-setup-hook exports AWS_LC_SYS_USE_SYSTEM=1 for every Rust
-  # build, so a crate using aws-lc-sys must find aws-lc through pkg-config;
-  # vibe-rs's expression omits it from buildInputs and its build panics with
-  # "requires a system-installed AWS-LC, but none was found".
-  vibe-rs = pkgs-unstable.mistral-vibe.passthru.vibe-rs.overrideAttrs (old: {
-    buildInputs = old.buildInputs ++ [ pkgs-unstable.aws-lc ];
-  });
-
-  # mistral-vibe's preBuild embeds the store path of its passthru vibe-rs;
-  # replace it wholesale with an equivalent that references the fixed
-  # derivation, so the dependency context is carried by the interpolation
-  # itself (a replaceStrings rewrite loses it, and the path then points at a
-  # derivation Nix never builds). Mirrors the upstream preBuild — revisit if
-  # upstream changes it.
-  mistral-vibe = pkgs-unstable.mistral-vibe.overrideAttrs (old: {
-    passthru = old.passthru // { inherit vibe-rs; };
-    preBuild = ''
-      mkdir -p .native-build
-      cp -r harness/core .native-build/harness-core
-      cp -r harness/runtimes/python/python/mistralai_vibe_local_harness .
-
-      mkdir -p vibe/_bin
-      cp ${lib.getExe vibe-rs} vibe/_bin/vibe-rs
-    '';
-  });
+  mistral-vibe = pkgs-mistral.mistral-vibe;
 in
 {
   options.programs.mistral-vibe.sandbox.settings = lib.mkOption {
