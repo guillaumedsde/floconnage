@@ -38,7 +38,6 @@ Available modules under `homeManagerModules`:
 | `common`        | `modules/common.nix`          |
 | `zed-editor`    | `modules/zed-editor`          |
 | `sandbox-runtime` | `modules/sandbox-runtime.nix` |
-| `mistral-vibe`  | `modules/mistral-vibe.nix`    |
 | `zsh`           | `modules/zsh`                 |
 | `fzf`           | `modules/fzf.nix`             |
 | `gnome-terminal`| `modules/gnome-terminal.nix`  |
