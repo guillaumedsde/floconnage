@@ -85,8 +85,8 @@
             "--output.json.path"
           ];
         };
-        helm = {
-          binary = lib.getExe pkgs.helm-ls;
+        helm.binary = {
+          path = lib.getExe pkgs.helm-ls;
           arguments = ["serve"];
         };
         basedpyright.binary = {
