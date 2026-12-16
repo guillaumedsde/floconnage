@@ -21,6 +21,7 @@
       "ansible"
       "dockerfile"
       "golangci-lint"
+      "helm"
     ];
     defaultEditor = true;
     userSettings = {
@@ -83,6 +84,10 @@
             "run"
             "--output.json.path"
           ];
+        };
+        helm = {
+          binary = lib.getExe pkgs.helm-ls;
+          arguments = ["serve"];
         };
         basedpyright.binary = {
           path = lib.getExe' pkgs.basedpyright "basedpyright-langserver";
