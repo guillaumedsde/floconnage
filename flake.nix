@@ -14,6 +14,16 @@
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Trail of Bits' coop: isolated VM environments (Firecracker on Linux,
+    # Lima on macOS) for coding agents. Reuse our nixpkgs for the same
+    # binary-cache reason as above: coop pins the nixpkgs-unstable
+    # development branch, whose dependencies Hydra does not build. Its other
+    # input (rust-overlay) follows this override transitively and stays
+    # pinned by coop's own flake.lock.
+    coop = {
+      url = "github:trailofbits/coop";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -21,6 +31,7 @@
       nixpkgs,
       nixpkgs-unstable,
       home-manager,
+      coop,
       ...
     }:
     {
@@ -40,6 +51,9 @@
         keepassxc = import ./modules/keepassxc.nix;
         bat = import ./modules/bat.nix;
         git = import ./modules/git.nix;
+        # coop's package set is passed in so consuming flakes only need this
+        # module (no coop input or _module.args of their own).
+        coop = import ./modules/coop.nix coop.packages;
       };
     };
 }

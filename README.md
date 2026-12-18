@@ -27,6 +27,7 @@ modules = [
   common.homeManagerModules.gnome-terminal
   common.homeManagerModules.firefox
   common.homeManagerModules.keepassxc
+  common.homeManagerModules.coop
   ./home.nix  # machine-specific settings and overrides
 ];
 ```
@@ -46,6 +47,7 @@ Available modules under `homeManagerModules`:
 | `fonts`         | `modules/fonts.nix`           |
 | `bat`           | `modules/bat.nix`             |
 | `git`           | `modules/git.nix`             |
+| `coop`          | `modules/coop.nix`            |
 
 The `common` module holds configuration shared by every consuming machine:
 packages, session variables and other baseline settings. It composes with the
