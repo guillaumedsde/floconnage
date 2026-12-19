@@ -13,7 +13,13 @@
 
   # Packages installed on every machine that imports this module.
   home.packages = [
+    pkgs.talosctl
     pkgs.kubectl
+    pkgs.argocd
+    pkgs.kubeconform
+    pkgs.yamllint
+    pkgs.sops
+    pkgs.opentofu
     pkgs.jq
     # Ansible-core with tomlkit in the same site-packages so `import tomlkit`
     # works from inside ansible. Keep exactly one ansible derivation in the
