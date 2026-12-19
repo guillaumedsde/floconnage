@@ -24,13 +24,13 @@
     pkgs.talosctl
     pkgs.kubectl
     pkgs.argocd
+    pkgs.kubeconform
+    pkgs.yamllint
     pkgs.sops
     pkgs.opentofu
     pkgs.jq
     pkgs.virt-manager
     pkgs.ansible-lint
-    pkgs.cloud-init
-    pkgs.talosctl
     (pkgs.python3.withPackages (python-pkgs: [
       python-pkgs.ansible
       python-pkgs.ansible-core
