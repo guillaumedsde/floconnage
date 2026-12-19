@@ -48,6 +48,20 @@
         dock = "right";
         default_profile = "write";
         commit_message_instructions = "Use the Conventional Commits format: <type>(<scope>): <description>.";
+        tool_permissions.tools.fetch.always_allow = [
+          {
+            pattern = ''^https?://raw\.githubusercontent\.com'';
+          }
+          {
+            pattern = ''^https?://github\.com'';
+          }
+          {
+            pattern = ''^https?://docs\.renovatebot\.com'';
+          }
+          {
+            pattern = ''^https?://api\.github\.com'';
+          }
+        ];
       };
       context_servers = {
         "OpenTofu MCP" = {
