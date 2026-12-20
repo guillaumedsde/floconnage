@@ -31,7 +31,6 @@
       homeManagerModules = {
         common = import ./modules/common.nix;
         zed-editor = import ./modules/zed-editor;
-        sandbox-runtime = import ./modules/sandbox-runtime.nix;
         zsh = import ./modules/zsh;
         fzf = import ./modules/fzf.nix;
         fonts = import ./modules/fonts.nix;
